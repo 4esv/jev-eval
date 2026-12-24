@@ -288,6 +288,7 @@ async def openjev(client: httpx.AsyncClient, task: str, names: list[str], item: 
 def runner(model: str, effort: str | None):
     """'jev' -> TypeSafe; 'laya...' -> a local checkpoint; anything else -> that OpenRouter model id."""
     if model == "jev":
+        _key("TYPESAFE_API_KEY", "API_KEY")  # a missing key stops the run here, before any call starts
         return jev
     if model == "laya" or model.startswith(("laya:", "laya@")):
         async def run_laya(client, task, names, item):
@@ -305,6 +306,8 @@ def runner(model: str, effort: str | None):
         async def run_openjev(client, task, names, item):
             return await openjev(client, task, names, item, model)
         return run_openjev
+
+    _key("OPENROUTER_API_KEY")
 
     async def run(client, task, names, item):
         return await openrouter(client, task, names, item, model, effort)
